@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>My Tasks</h2>
+
+  <input id="task" placeholder="Enter task">
+  <button onclick="addTask()">Add</button>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+const userId = localStorage.getItem("userId");
+
+function loadTasks() {
+  fetch(`/tasks/${userId}`)
+    .then(res => res.json())
+    .then(tasks => {
+      list.innerHTML = "";
+      tasks.forEach(t => {
+        list.innerHTML += `
+          <li>
+            ${t.title}
+            <button onclick="deleteTask(${t.id})">Delete</button>
+          </li>`;
+      });
+    });
+}
+
+function addTask() {
+  fetch("/task", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: task.value,
+      userId: userId
+    })
+  }).then(() => {
+    task.value = "";
+    loadTasks();
+  });
+}
+
+function deleteTask(id) {
+  fetch(`/task/${id}`, { method: "DELETE" })
+    .then(() => loadTasks());
+}
+
+loadTasks();
+</script>
+
+</body>
+</html>
+
